@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}{% if modo == 'editar' %}Editar doação{% elif modo == 'refazer' %}Doar de novo{% else %}Fazer doação{% endif %}{% endblock %}
+{% block conteudo %}
+<header class="cabecalho">
+  {% if modo == 'editar' %}
+    <h1>Editar doação</h1>
+    <p>Altere o que mudou. A doação continua com a situação atual: {{ object.get_status_display|lower }}.</p>
+  {% elif modo == 'refazer' %}
+    <h1>Doar de novo</h1>
+    <p>Copiamos os dados de “{{ original.titulo }}”. Confira, ajuste o que precisar e escolha uma nova data.</p>
+  {% else %}
+    <h1>Fazer doação</h1>
+    <p>Leva uns dois minutos. Você pode editar ou apagar depois.</p>
+  {% endif %}
+</header>
+
+<form method="post" class="formulario formulario--doacao" novalidate id="form-doacao">
+  {% csrf_token %}
+  {% include "includes/erros_gerais.html" %}
+
+  <section class="bloco">
+    <h2>O que você vai doar</h2>
+    {% include "includes/escolhas.html" with campo=form.categoria variante="categoria" %}
+    {% include "includes/campo.html" with campo=form.titulo %}
+    <div class="linha">
+      {% include "includes/campo.html" with campo=form.quantidade classe="campo--curto" %}
+      {% include "includes/campo.html" with campo=form.tamanho categorias="roupas sapatos" %}
+    </div>
+    {% include "includes/escolhas.html" with campo=form.conservacao variante="pilula" categorias="livros roupas sapatos" %}
+    {% include "includes/campo.html" with campo=form.data_validade categorias="alimentos" classe="campo--medio" %}
+    {% include "includes/campo.html" with campo=form.descricao %}
+  </section>
+
+  <section class="bloco">
+    <h2>Entrega</h2>
+    {% include "includes/escolhas.html" with campo=form.modalidade variante="lista" %}
+    {% include "includes/campo.html" with campo=form.ponto_coleta modalidade="ponto" %}
+    <p class="campo__ajuda" data-modalidade="ponto" id="aviso-pontos" hidden>Só aparecem os pontos que recebem a categoria escolhida. <a class="link" href="{% url 'pontos' %}" target="_blank" rel="noopener">Ver endereços e horários</a></p>
+    {% include "includes/campo.html" with campo=form.endereco_retirada modalidade="retirada" %}
+    {% include "includes/campo.html" with campo=form.data_prevista classe="campo--medio" %}
+  </section>
+
+  <div class="formulario__acoes">
+    <button type="submit" class="botao">{% if modo == 'editar' %}Salvar alterações{% else %}Registrar doação{% endif %}</button>
+    <a class="link" href="{% if modo == 'editar' %}{{ object.get_absolute_url }}{% else %}{% url 'doacoes:minhas' %}{% endif %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/doacao-form.js' %}" defer></script>{% endblock %}

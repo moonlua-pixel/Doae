@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titulo %}Doe o que está parado em casa{% endblock %}
+{% block main_classe %}pagina pagina--home{% endblock %}
+{% block conteudo %}
+<section class="hero">
+  <div class="hero__texto">
+    <h1>O que está parado no seu armário pode fazer falta para alguém.</h1>
+    <p class="hero__sub">Registre sua doação em poucos minutos, escolha um ponto de coleta ou peça a retirada, e acompanhe até ela chegar.</p>
+    <div class="hero__acoes">
+      {% if user.is_authenticated %}
+        <a class="botao" href="{% url 'doacoes:nova' %}">Fazer uma doação</a>
+        <a class="botao botao--secundario" href="{% url 'doacoes:minhas' %}">Ver minhas doações</a>
+      {% else %}
+        <a class="botao" href="{% url 'contas:cadastro' %}">Criar perfil de doador</a>
+        <a class="botao botao--secundario" href="{% url 'pontos' %}">Ver pontos de coleta</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="fita" aria-hidden="true">
+    <div class="fita__trilho">
+      {% for _ in "123" %}<span>livros</span><span>roupas</span><span>sapatos</span><span>alimentos não perecíveis</span>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="titulo-categorias">
+  <h2 id="titulo-categorias">O que você pode doar</h2>
+  <ul class="categorias">
+    {% for c in categorias %}
+      <li class="categoria cat-{{ c.valor }}">
+        <h3>{{ c.rotulo }}</h3>
+        <p>{{ c.guia }}</p>
+        <p class="categoria__total">{% if c.itens %}{{ c.itens_formatados }} já registrados{% else %}Ainda sem doações registradas{% endif %}</p>
+        <a href="{% url 'doacoes:nova' %}?categoria={{ c.valor }}" class="categoria__link">Doar {{ c.rotulo|lower }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="secao secao--passos" aria-labelledby="titulo-passos">
+  <h2 id="titulo-passos">Como funciona</h2>
+  <ol class="passos">
+    <li>
+      <h3>Crie seu perfil de doador</h3>
+      <p>Nome, e-mail e cidade bastam. Telefone e CPF são opcionais.</p>
+    </li>
+    <li>
+      <h3>Registre o que vai doar</h3>
+      <p>Diga a categoria, a quantidade e o estado dos itens. Para alimentos, informe a validade.</p>
+    </li>
+    <li>
+      <h3>Entregue ou agende a retirada</h3>
+      <p>Leve a um ponto de coleta ou informe seu endereço. Você pode editar, apagar ou doar de novo quando quiser.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="secao numeros" aria-label="Números da comunidade">
+  {% if total_itens %}
+    <p><strong>{{ total_itens|intcomma }}</strong> itens registrados por <strong>{{ total_doadores|intcomma }}</strong> {% if total_doadores == 1 %}pessoa doadora{% else %}pessoas doadoras{% endif %}, em <strong>{{ total_pontos }}</strong> pontos de coleta.</p>
+  {% else %}
+    <p>Já temos <strong>{{ total_pontos }}</strong> pontos de coleta esperando. A primeira doação pode ser a sua.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Excluir conta{% endblock %}
+{% block conteudo %}
+<div class="confirmacao">
+  <h1>Excluir sua conta?</h1>
+  <p>Seu perfil de doador{% if total_doacoes %} e suas {{ total_doacoes }} doaç{{ total_doacoes|pluralize:"ão,ões" }}{% endif %} serão apagados. Isso não pode ser desfeito.</p>
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include "includes/campo.html" with campo=form.senha %}
+    <div class="confirmacao__acoes">
+      <button type="submit" class="botao botao--perigo">Excluir conta</button>
+      <a class="link" href="{% url 'contas:perfil' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

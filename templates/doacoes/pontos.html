@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Pontos de coleta{% endblock %}
+{% block conteudo %}
+<header class="cabecalho">
+  <h1>Pontos de coleta</h1>
+  <p>Escolha onde entregar. Cada ponto informa o que recebe e o horário de atendimento.</p>
+</header>
+
+<form method="get" class="filtros" role="search">
+  <div class="campo">
+    <label for="q">Cidade, bairro ou nome</label>
+    <input type="search" id="q" name="q" value="{{ busca }}">
+  </div>
+  <div class="campo">
+    <label for="categoria">Recebe</label>
+    <select id="categoria" name="categoria">
+      <option value="">Qualquer categoria</option>
+      {% for valor, rotulo in categorias %}
+        <option value="{{ valor }}" {% if valor == categoria_ativa %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="botao botao--secundario">Filtrar</button>
+  {% if busca or categoria_ativa %}<a class="link" href="{% url 'pontos' %}">Limpar filtros</a>{% endif %}
+</form>
+
+{% if pontos %}
+  <ul class="pontos">
+    {% for ponto in pontos %}
+      <li class="ponto">
+        <h2>{{ ponto.nome }}</h2>
+        <p class="ponto__endereco">{{ ponto.endereco }}, {{ ponto.bairro }}<br>{{ ponto.cidade }} – {{ ponto.uf }}</p>
+        <p class="ponto__horario">{{ ponto.horario }}</p>
+        <ul class="ponto__aceita" aria-label="Recebe">
+          {% for valor, rotulo in categorias %}{% if valor in ponto.codigos_aceitos %}<li class="carimbo cat-{{ valor }}">{{ rotulo }}</li>{% endif %}{% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="vazio">
+    <p>Nenhum ponto encontrado com esses filtros.</p>
+    <p>Tente outra cidade ou escolha a retirada no seu endereço ao registrar a doação.</p>
+  </div>
+{% endif %}
+{% endblock %}

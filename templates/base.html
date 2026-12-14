@@ -1,0 +1,58 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Doaê{% endblock %} · Doaê</title>
+  <meta name="description" content="Doe livros, roupas, sapatos e alimentos não perecíveis perto de você.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/doae.css' %}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='26' height='20' rx='2' fill='%231E2A45'/%3E%3Crect x='3' y='14' width='26' height='5' fill='%23F4C430'/%3E%3Cpath d='M16 3c-3 0-4 4 0 6 4-2 3-6 0-6z' fill='%23F4C430'/%3E%3C/svg%3E">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block corpo_classe %}{% endblock %}">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="topo__interno">
+      <a class="marca" href="{% url 'home' %}" aria-label="Doaê, página inicial">Doaê</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="{% url 'pontos' %}" {% if request.resolver_match.url_name == 'pontos' %}aria-current="page"{% endif %}>Pontos de coleta</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'doacoes:minhas' %}" {% if request.resolver_match.url_name == 'minhas' %}aria-current="page"{% endif %}>Minhas doações</a>
+          <a href="{% url 'contas:perfil' %}" {% if request.resolver_match.app_name == 'contas' %}aria-current="page"{% endif %}>Meu perfil</a>
+          <form method="post" action="{% url 'contas:sair' %}" class="nav__sair">
+            {% csrf_token %}
+            <button type="submit" class="link-botao">Sair</button>
+          </form>
+          <a class="botao botao--pequeno" href="{% url 'doacoes:nova' %}">Fazer doação</a>
+        {% else %}
+          <a href="{% url 'contas:entrar' %}">Entrar</a>
+          <a class="botao botao--pequeno" href="{% url 'contas:cadastro' %}">Criar perfil de doador</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="avisos" role="status" aria-live="polite">
+      {% for message in messages %}
+        <p class="aviso aviso--{{ message.tags|default:'info' }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="conteudo" class="{% block main_classe %}pagina{% endblock %}">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape__interno">
+      <p><strong>Doaê</strong> conecta quem tem algo parado em casa a quem precisa.</p>
+      <p>Aceitamos livros, roupas, sapatos e alimentos não perecíveis.</p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
