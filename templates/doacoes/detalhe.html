@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}{{ doacao.titulo }}{% endblock %}
+{% block conteudo %}
+<p class="voltar"><a class="link" href="{% url 'doacoes:minhas' %}">Voltar para minhas doações</a></p>
+
+<article class="ficha cat-{{ doacao.categoria }}">
+  <header class="ficha__topo">
+    {% include "includes/carimbo.html" with categoria=doacao.categoria rotulo=doacao.get_categoria_display %}
+    <h1>{{ doacao.titulo }}</h1>
+    <p class="ficha__qtd">{{ doacao.quantidade_formatada }}</p>
+  </header>
+
+  <ol class="linha-tempo" aria-label="Andamento da doação">
+    {% with s=doacao.status %}
+      <li class="feito">Registrada <span>{{ doacao.criado_em|date:"d/m/Y" }}</span></li>
+      <li class="{% if s == 'confirmada' or s == 'recebida' %}feito{% endif %}">Confirmada pela equipe</li>
+      <li class="{% if s == 'recebida' %}feito{% endif %}">Recebida</li>
+    {% endwith %}
+  </ol>
+
+  <dl class="dados">
+    {% if doacao.conservacao %}<div><dt>Estado de conservação</dt><dd>{{ doacao.get_conservacao_display }}</dd></div>{% endif %}
+    {% if doacao.tamanho %}<div><dt>Tamanhos</dt><dd>{{ doacao.tamanho }}</dd></div>{% endif %}
+    {% if doacao.data_validade %}<div><dt>Validade mais próxima</dt><dd>{{ doacao.data_validade|date:"d/m/Y" }}</dd></div>{% endif %}
+    <div><dt>Entrega</dt><dd>{{ doacao.get_modalidade_display }}</dd></div>
+    {% if doacao.ponto_coleta %}
+      <div><dt>Ponto de coleta</dt><dd>{{ doacao.ponto_coleta.nome }}<br>{{ doacao.ponto_coleta.endereco }}, {{ doacao.ponto_coleta.bairro }}, {{ doacao.ponto_coleta.cidade }} – {{ doacao.ponto_coleta.uf }}<br><span class="suave">{{ doacao.ponto_coleta.horario }}</span></dd></div>
+    {% endif %}
+    {% if doacao.endereco_retirada %}<div><dt>Endereço para retirada</dt><dd>{{ doacao.endereco_retirada }}</dd></div>{% endif %}
+    <div><dt>Data prevista</dt><dd>{{ doacao.data_prevista|date:"l"|capfirst }}, {{ doacao.data_prevista|date:"d \d\e F \d\e Y"|lower }}</dd></div>
+    {% if doacao.descricao %}<div class="dados__largo"><dt>Detalhes</dt><dd>{{ doacao.descricao|linebreaksbr }}</dd></div>{% endif %}
+  </dl>
+
+  <footer class="ficha__acoes">
+    {% if doacao.pode_alterar %}
+      <a class="botao" href="{% url 'doacoes:editar' doacao.pk %}">Editar doação</a>
+      <a class="botao botao--secundario" href="{% url 'doacoes:refazer' doacao.pk %}">Doar de novo</a>
+      <a class="botao botao--perigo" href="{% url 'doacoes:excluir' doacao.pk %}">Apagar doação</a>
+    {% else %}
+      <p class="suave">Esta doação já foi recebida. Obrigado! Ela fica no seu histórico e não pode mais ser alterada.</p>
+      <a class="botao" href="{% url 'doacoes:refazer' doacao.pk %}">Doar de novo</a>
+    {% endif %}
+  </footer>
+</article>
+{% endblock %}

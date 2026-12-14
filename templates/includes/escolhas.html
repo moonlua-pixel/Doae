@@ -1,0 +1,16 @@
+{% comment %}Grupo de botões de opção (radio). Parâmetros: campo, variante, categorias (opcional){% endcomment %}
+<fieldset class="campo escolhas escolhas--{{ variante }}{% if campo.errors %} campo--erro{% endif %}"
+          {% if categorias %}data-categorias="{{ categorias }}"{% endif %}>
+  <legend>{{ campo.label }}</legend>
+  <div class="escolhas__lista">
+    {% for opcao in campo %}
+      <label class="escolha{% if variante == 'categoria' %} cat-{{ opcao.data.value }}{% endif %}">
+        {{ opcao.tag }}
+        <span class="escolha__texto">{{ opcao.choice_label }}</span>
+        {% if variante == 'categoria' and guia %}{% for chave, texto in guia.items %}{% if chave == opcao.data.value %}<span class="escolha__ajuda">{{ texto }}</span>{% endif %}{% endfor %}{% endif %}
+      </label>
+    {% endfor %}
+  </div>
+  {% if campo.help_text %}<p class="campo__ajuda">{{ campo.help_text }}</p>{% endif %}
+  {% for erro in campo.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
+</fieldset>

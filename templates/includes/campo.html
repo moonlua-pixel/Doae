@@ -1,0 +1,12 @@
+{% comment %}
+  Renderiza um campo com rótulo, ajuda e erros acessíveis.
+  Parâmetros: campo, categorias (opcional, ex.: "roupas sapatos"), modalidade (opcional), classe (opcional)
+{% endcomment %}
+<div class="campo {{ classe }}{% if campo.errors %} campo--erro{% endif %}"
+     {% if categorias %}data-categorias="{{ categorias }}"{% endif %}
+     {% if modalidade %}data-modalidade="{{ modalidade }}"{% endif %}>
+  <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  {{ campo }}
+  {% if campo.help_text %}<p class="campo__ajuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</p>{% endif %}
+  {% for erro in campo.errors %}<p class="campo__erro" id="{{ campo.auto_id }}_error">{{ erro }}</p>{% endfor %}
+</div>

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titulo %}Minhas doações{% endblock %}
+{% block conteudo %}
+<header class="cabecalho cabecalho--acao">
+  <div>
+    <h1>Minhas doações</h1>
+    {% if resumo.total %}
+      <p>{{ resumo.total }} doaç{{ resumo.total|pluralize:"ão,ões" }} registrada{{ resumo.total|pluralize }}: {{ resumo.abertas }} em andamento e {{ resumo.recebidas }} recebida{{ resumo.recebidas|pluralize }}.</p>
+    {% endif %}
+  </div>
+  <a class="botao" href="{% url 'doacoes:nova' %}">Fazer doação</a>
+</header>
+
+{% if resumo.total %}
+  <form method="get" class="filtros">
+    <div class="campo">
+      <label for="{{ filtro.categoria.id_for_label }}">{{ filtro.categoria.label }}</label>
+      {{ filtro.categoria }}
+    </div>
+    <div class="campo">
+      <label for="{{ filtro.status.id_for_label }}">{{ filtro.status.label }}</label>
+      {{ filtro.status }}
+    </div>
+    <button type="submit" class="botao botao--secundario">Filtrar</button>
+    {% if filtrando %}<a class="link" href="{% url 'doacoes:minhas' %}">Limpar filtros</a>{% endif %}
+  </form>
+{% endif %}
+
+{% if doacoes %}
+  <ul class="etiquetas">
+    {% for doacao in doacoes %}
+      <li class="etiqueta cat-{{ doacao.categoria }}">
+        <div class="etiqueta__corpo">
+          {% include "includes/carimbo.html" with categoria=doacao.categoria rotulo=doacao.get_categoria_display %}
+          <h2><a href="{{ doacao.get_absolute_url }}">{{ doacao.titulo }}</a></h2>
+          <p class="etiqueta__meta">
+            {{ doacao.quantidade_formatada }}
+            <span aria-hidden="true">/</span>
+            {% if doacao.modalidade == 'ponto' %}Entrega em {{ doacao.ponto_coleta.nome|default:"ponto a definir" }}{% else %}Retirada no endereço{% endif %}
+            <span aria-hidden="true">/</span>
+            {{ doacao.data_prevista|date:"d \d\e F"|lower }}
+          </p>
+        </div>
+        <div class="etiqueta__lado">
+          <span class="situacao situacao--{{ doacao.status }}">{{ doacao.get_status_display }}</span>
+          <div class="etiqueta__acoes">
+            {% if doacao.pode_alterar %}
+              <a href="{% url 'doacoes:editar' doacao.pk %}">Editar</a>
+              <a href="{% url 'doacoes:excluir' doacao.pk %}" class="perigo">Apagar</a>
+            {% endif %}
+            <a href="{% url 'doacoes:refazer' doacao.pk %}">Doar de novo</a>
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if is_paginated %}
+    <nav class="paginacao" aria-label="Páginas">
+      {% if page_obj.has_previous %}<a href="?{% if request.GET.categoria %}categoria={{ request.GET.categoria|urlencode }}&amp;{% endif %}{% if request.GET.status %}status={{ request.GET.status|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a href="?{% if request.GET.categoria %}categoria={{ request.GET.categoria|urlencode }}&amp;{% endif %}{% if request.GET.status %}status={{ request.GET.status|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+    </nav>
+  {% endif %}
+{% elif filtrando %}
+  <div class="vazio">
+    <p>Nenhuma doação com esses filtros.</p>
+    <a class="link" href="{% url 'doacoes:minhas' %}">Ver todas as doações</a>
+  </div>
+{% else %}
+  <div class="vazio vazio--convite">
+    <p>Você ainda não registrou nenhuma doação.</p>
+    <p>Comece escolhendo o que tem para doar:</p>
+    <ul class="atalhos">
+      {% for valor, rotulo in categorias %}
+        <li><a class="carimbo cat-{{ valor }}" href="{% url 'doacoes:nova' %}?categoria={{ valor }}">{{ rotulo }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

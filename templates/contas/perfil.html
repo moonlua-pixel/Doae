@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Meu perfil{% endblock %}
+{% block conteudo %}
+{% if perfil_incompleto %}
+  <p class="aviso aviso--warning">Complete seu perfil com cidade e estado. <a class="link" href="{% url 'contas:editar_perfil' %}">Completar agora</a></p>
+{% endif %}
+<section class="perfil">
+  <div class="perfil__cartao">
+    <span class="avatar" aria-hidden="true">{{ perfil.iniciais }}</span>
+    <div>
+      <h1>{{ perfil.nome }}</h1>
+      <p class="suave">No Doaê desde {{ user.date_joined|date:"F \d\e Y"|lower }}</p>
+    </div>
+  </div>
+
+  <dl class="dados">
+    <div><dt>E-mail</dt><dd>{{ user.email|default:"—" }}</dd></div>
+    <div><dt>Cidade</dt><dd>{% if perfil.cidade %}{{ perfil.cidade }} – {{ perfil.uf }}{% else %}Não informada{% endif %}</dd></div>
+    <div><dt>Telefone</dt><dd>{{ perfil.telefone_formatado|default:"Não informado" }}</dd></div>
+    <div><dt>CPF</dt><dd>{{ perfil.cpf_formatado|default:"Não informado" }}</dd></div>
+    {% if perfil.sobre %}<div class="dados__largo"><dt>Sobre</dt><dd>{{ perfil.sobre|linebreaksbr }}</dd></div>{% endif %}
+  </dl>
+
+  <div class="perfil__acoes">
+    <a class="botao" href="{% url 'contas:editar_perfil' %}">Editar perfil</a>
+    <a class="botao botao--secundario" href="{% url 'contas:trocar_senha' %}">Trocar senha</a>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="titulo-historico">
+  <h2 id="titulo-historico">Suas doações</h2>
+  {% if total_doacoes %}
+    <p>{{ total_doacoes }} doaç{{ total_doacoes|pluralize:"ão,ões" }}, {{ total_itens }} {% if total_itens == 1 %}item{% else %}itens{% endif %} no total.</p>
+    <ul class="contagem">
+      {% for c in categorias %}
+        <li class="cat-{{ c.valor }}"><span class="contagem__num">{{ c.qtd }}</span> {{ c.rotulo }}</li>
+      {% endfor %}
+    </ul>
+    <p><a class="link" href="{% url 'doacoes:minhas' %}">Ver todas as doações</a></p>
+  {% else %}
+    <p>Nenhuma doação ainda. <a class="link" href="{% url 'doacoes:nova' %}">Fazer a primeira</a></p>
+  {% endif %}
+</section>
+
+<section class="secao zona-perigo" aria-labelledby="titulo-excluir">
+  <h2 id="titulo-excluir">Excluir conta</h2>
+  <p>Apaga seu perfil e todas as suas doações.</p>
+  <a class="botao botao--perigo" href="{% url 'contas:excluir' %}">Excluir minha conta</a>
+</section>
+{% endblock %}

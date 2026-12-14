@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Apagar doação{% endblock %}
+{% block conteudo %}
+<div class="confirmacao">
+  <h1>Apagar esta doação?</h1>
+  <p><strong>{{ doacao.titulo }}</strong>, {{ doacao.quantidade_formatada }}, prevista para {{ doacao.data_prevista|date:"d/m/Y" }}.</p>
+  <p>A doação sai da sua lista e do ponto de coleta. Isso não pode ser desfeito. Se só precisa mudar a data ou a quantidade, prefira editar.</p>
+  <form method="post" class="confirmacao__acoes">
+    {% csrf_token %}
+    <button type="submit" class="botao botao--perigo">Apagar doação</button>
+    <a class="botao botao--secundario" href="{% url 'doacoes:editar' doacao.pk %}">Editar em vez disso</a>
+    <a class="link" href="{{ doacao.get_absolute_url }}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}
